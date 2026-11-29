@@ -33,9 +33,6 @@ env:
   # pre-merge of #2588, whose optionalDependencies additions sit on the lines
   # #2931 removes. Merging the PR directly would conflict; this branch has the
   # resolution baked in, so it stacks cleanly here. Drop it once #2931 merges.
-  # It also carries #3204 (bundled packages found where npm hoists them),
-  # merged with master's admin-UI check in Dockerfile_rel, so 3204 is not in
-  # PRS. Re-merge it when #3204 moves.
   # wasm-connections-stack carries upstream PR #2912 (the canboat wasm
   # connection types) with #2908 and #2909 merged in: #2912 conflicts with
   # #2908 in packages/streams/package.json and with #2909 in the admin UI's
