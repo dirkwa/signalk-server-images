@@ -29,10 +29,6 @@ env:
   # "owner/repo:branch" specs. Each branch's head SHA feeds the composite
   # state key, so pushing to the branch — or adding/removing one here —
   # triggers a rebuild.
-  # skip-webapp-swap carries upstream PR #2931 (KIP -> Skip webapp) plus a
-  # pre-merge of #2588, whose optionalDependencies additions sit on the lines
-  # #2931 removes. Merging the PR directly would conflict; this branch has the
-  # resolution baked in, so it stacks cleanly here. Drop it once #2931 merges.
   # wasm-connections-stack carries upstream PR #2912 (the canboat wasm
   # connection types) with #2908 and #2909 merged in: #2912 conflicts with
   # #2908 in packages/streams/package.json and with #2909 in the admin UI's
@@ -51,7 +47,7 @@ env:
   # each other as their heads move, and the branch carries the resolution.
   # Re-merge it when one of these PRs moves; drop it once they stack
   # cleanly in PRS.
-  BRANCHES: "dirkwa/signalk-server:wasm-connections-stack dirkwa/signalk-server:skip-webapp-swap dirkwa/signalk-server:wasm-runtime-stack"
+  BRANCHES: "dirkwa/signalk-server:wasm-connections-stack dirkwa/signalk-server:wasm-runtime-stack"
   # Build the Rust canboat binary from upstream master: every dirkwa
   # canboat PR (#799 #800 #801 #807) is merged there, but no release tag
   # ships the binary yet. The ref's head SHA feeds the composite key, so
@@ -414,7 +410,10 @@ jobs:
           version: ${{ needs.prepare.outputs.version }}
           image: ${{ env.IMAGE }}
           upstream_sha: ${{ needs.prepare.outputs.combined_sha }}
-          strip_packages: "@signalk/instrumentpanel"
+          # No bundled dashboard webapp: Instrumentpanel and KIP are stripped,
+          # and with KIP its sk-ais-status-plugin, which KIP 4.8.4+ pulls in
+          # and nothing else uses. Either webapp installs from the App Store.
+          strip_packages: "@signalk/instrumentpanel @mxtommy/kip sk-ais-status-plugin"
           node_major: ${{ env.NODE_MAJOR }}
           install_canboat: ${{ env.INSTALL_CANBOAT }}
           canboat_source: ${{ env.CANBOAT_SOURCE }}

@@ -274,13 +274,13 @@ COPY --chown=node:node ./signalk-src/ /tmp/signalk-src/
 # local path: same as git but uses the pre-staged /tmp/signalk-src instead of
 #   cloning. Lets the workflow merge PR branches before building.
 # After install, relocate @signalk/* and the bundled webapp scopes (@mxtommy
-# for KIP, @halos-org for its successor Skip) into the nested
+# for KIP, @halos-org for Skip) into the nested
 # node_modules/signalk-server/node_modules/ tree the admin UI expects. Whole
 # scopes move, not single packages: Skip depends on @halos-org/skip-freeboard-
 # panel, which npm hoists alongside it, so copying only the webapp and then
-# removing the scope would delete the sibling. Both scopes are handled because
-# :latest/:beta/:master track upstream (still KIP) while :dirkwa may carry the
-# Skip swap as a merged PR.
+# removing the scope would delete the sibling. Upstream bundles KIP; no
+# variant bundles Skip any more (its swap, upstream PR #2931, closed
+# unmerged), but the @halos-org move stays so a build that carries it works.
 # STRIP_PACKAGES removal happens at the end of the SAME RUN so the deleted
 # bytes never persist in any layer (a later RUN would only mask them).
 RUN --mount=type=cache,target=/home/node/.npm,uid=1000,gid=1000,sharing=locked \
