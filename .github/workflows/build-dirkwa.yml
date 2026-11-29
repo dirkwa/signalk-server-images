@@ -94,7 +94,7 @@ env:
   # Store update greyed out, so a published release cannot shadow the PR
   # build. A merged PR is skipped with a warning; install the released
   # plugin from the App Store then, and drop it from this list.
-  PLUGIN_PRS: ""
+  PLUGIN_PRS: "SignalK/aisreporter#106"
   # Plugin branches bundled the same way, as "owner/repo@ref" specs: a
   # merged change that no release carries yet. The ref's head SHA feeds the
   # composite key, so a push to the branch rebuilds. Drop an entry once a
