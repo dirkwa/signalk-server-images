@@ -103,7 +103,9 @@ env:
   # composite key, so a push to the branch rebuilds. Drop an entry once a
   # release carries the change. signalk-to-nmea2000 master is a server
   # dependency, so its tarball also satisfies the server's own range.
-  PLUGIN_BRANCHES: "SignalK/signalk-to-nmea2000@master"
+  # dirkwa/signalk-venus-plugin is never published to npm: it stays here
+  # for good.
+  PLUGIN_BRANCHES: "SignalK/signalk-to-nmea2000@master dirkwa/signalk-venus-plugin@master"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 jobs:
