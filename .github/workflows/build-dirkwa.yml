@@ -10,6 +10,11 @@ on:
         type: boolean
         required: false
         default: false
+      no_cache:
+        description: "Build without the layer cache, to take new npm releases of dependencies (implies force)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -243,11 +248,11 @@ jobs:
           set -euo pipefail
           LAST=$(cat state/last-dirkwa.txt 2>/dev/null || echo "")
           NEW="${{ steps.shas.outputs.composite }}"
-          if [ "$LAST" = "$NEW" ] && [ "${{ inputs.force }}" != "true" ]; then
+          if [ "$LAST" = "$NEW" ] && [ "${{ inputs.force }}" != "true" ] && [ "${{ inputs.no_cache }}" != "true" ]; then
             echo "No change. Skipping build."
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            [ "$LAST" = "$NEW" ] && echo "Stack unchanged, but force=true." || echo "Stack changed."
+            [ "$LAST" = "$NEW" ] && echo "Stack unchanged, but force or no_cache is set." || echo "Stack changed."
             echo "  was: $LAST"
             echo "  new: $NEW"
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -428,6 +433,7 @@ jobs:
           canboat_repo: ${{ env.CANBOAT_REPO }}
           canboat_ref: ${{ needs.prepare.outputs.canboat_sha || env.CANBOAT_REF }}
           canboat_wasm_version: ${{ needs.prepare.outputs.wasm_version }}
+          no_cache: ${{ inputs.no_cache == true && 'true' || 'false' }}
           bundle_plugins: ${{ needs.prepare.outputs.bundle_plugins }}
           plugins_with_update_disabled: ${{ needs.prepare.outputs.plugins_with_update_disabled }}
           extra_labels: |

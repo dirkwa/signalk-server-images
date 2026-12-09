@@ -18,6 +18,8 @@ Every scheduled workflow is a **no-op when upstream hasn't moved.** The shape is
 
 **Gotcha: the state gate keys on the UPSTREAM source, NOT this repo.** A change to the `Dockerfile` (or anything else in this repo) does **not** move the state key, so the next scheduled run skips the build and your Dockerfile change never reaches a published image — even though the run reports "success". To force a rebuild after a Dockerfile change, move the composite key: for `:dirkwa`, add/bump a PR in the `PRS:` env (its SHA feeds the composite); for `:latest`/`:beta`/`:master`, wait for the upstream tag/SHA to move or reset the relevant `state/*.txt`. (This bit us on the libnss-mdns change 2026-07 — the Dockerfile edit sat on main unbuilt until PR 2812 was added to `PRS:`.)
 
+**Gotcha: `force` rebuilds from the layer cache.** The build jobs use the GitHub Actions BuildKit cache (`type=gha`, one scope per platform, shared by all variants). With the source unchanged, the `npm install` layer is a cache hit. A forced `:dirkwa` build then keeps every dependency at the version it resolved first, even after a newer release that the range allows (upstream commits no lockfile). To take new npm releases without a stack change, dispatch `build-dirkwa` with `no_cache` (implies `force`). This hit @signalk/mdns 2.0.2 on 2026-12-08: the forced build still shipped 2.0.1.
+
 ### Two build patterns
 
 The npm-mode workflows (`build-latest`, `build-beta`, `manual`) build multi-arch in a single buildx pass using `.github/actions/build-and-push`. QEMU emulation is fine there because the `signalk-server` npm tarball ships the admin UI pre-built, so the in-container `npm install` does no JS/TS compilation — just unpacks and resolves dependencies, both of which emulate cheaply.
