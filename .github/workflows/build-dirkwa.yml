@@ -27,7 +27,7 @@ concurrency:
 env:
   IMAGE: ghcr.io/${{ github.repository_owner }}/signalk-server
   UPSTREAM: SignalK/signalk-server
-  PRS: "2524 2842 2844 2908 2909 2910 3164 3224"
+  PRS: "2524 2842 2844 2908 2909 2910 3164 3224 3449"
   # Branches merged into the stack AFTER the PRs, for changes that have no
   # upstream PR (yet), or for someone else's PR that needs a conflict
   # resolution we can't push to its branch. Space-separated
@@ -58,7 +58,13 @@ env:
   # branch keeps #3399's ordered tracking and #3401's app-level
   # addListener. Re-merge it when #3401 moves; drop it once #3401 is
   # merged upstream.
-  BRANCHES: "dirkwa/signalk-server:wasm-connections-stack dirkwa/signalk-server:wasm-runtime-stack dirkwa/signalk-server:listener-fixes-stack"
+  # supports-put-stack carries upstream PR #3448 (supportsPut withdrawn
+  # on plugin stop), which conflicts with #2524 in src/interfaces/plugins.ts
+  # (both add next to registerPutHandler) and with wasm-runtime-stack in
+  # test/wasm-plugins.ts (imports); the branch merges both and keeps both
+  # sides. Re-merge it when #3448, #2524 or wasm-runtime-stack moves; put
+  # 3448 in PRS instead once it stacks cleanly.
+  BRANCHES: "dirkwa/signalk-server:wasm-connections-stack dirkwa/signalk-server:wasm-runtime-stack dirkwa/signalk-server:listener-fixes-stack dirkwa/signalk-server:supports-put-stack"
   # Build the Rust canboat binary from upstream master: every dirkwa
   # canboat PR (#799 #800 #801 #807) is merged there, but no release tag
   # ships the binary yet. The ref's head SHA feeds the composite key, so
