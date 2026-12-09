@@ -100,6 +100,14 @@ inputs:
       behaviour for :latest/:beta/:master.
     required: false
     default: ""
+  no_cache:
+    description: >-
+      "true" builds every layer without the BuildKit cache. Needed for new
+      npm releases of dependencies: while the source is unchanged, the
+      npm install layer is a cache hit and keeps the versions it resolved
+      first. The fresh layers still go to the cache.
+    required: false
+    default: "false"
 
 outputs:
   digest:
@@ -131,6 +139,7 @@ runs:
         sbom: true
         cache-from: type=gha,scope=${{ inputs.platform }}
         cache-to: type=gha,mode=max,scope=${{ inputs.platform }}
+        no-cache: ${{ inputs.no_cache == 'true' }}
         build-args: |
           SIGNALK_SOURCE=${{ inputs.source }}
           SIGNALK_VERSION=${{ inputs.version }}
